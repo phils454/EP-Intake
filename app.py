@@ -61,7 +61,7 @@ DEFAULT_KEYS = {
     }],
     "owed_data": [{
         "Who Owes You": "", "Amount": "", "Date": "", "Is it a Secured Debt": "",
-        "Purpose of the Loan": "", "Do You Want Your Trustee to Make Sure it is Paid Back After Your Death?": ""
+        " of the Loan": "", "Do You Want Your Trustee to Make Sure it is Paid Back After Your Death?": ""
     }],
     "rentals_data": [{
         "Address": "", "Value": "", "County": "", "Move Date": "",
@@ -75,7 +75,7 @@ DEFAULT_KEYS = {
     "goe_data": [{"Name": ""}],
     "trustees_data": [{"Name": ""}],
     "beneficiaries_data": [{
-        "Bene Name": "", "Are They a US Citizen?": "", "% or $ Amount": "", "If he/she Dies, then to": "",
+        "Bene Name": "", "Are They a US Citizen?": "", "% or $ Amount": "", "If he/she Dies, then to Whom": "",
         "If Other, name": "", "If they die, then to whom?": "", "Are they receiving any gov benefits?": "", "Should they inherit in trust (protects inheritance) or outright (no protection)": ""
     }],
     "gifts_data": [{
@@ -403,8 +403,8 @@ with t_health:
     h6.radio("Spouse do you want to donate organs?", ["All", "None", "Certain"], key="s_org")
 
     h7, h8 = st.columns(2)
-    h7.radio("Client for what purpose", ["Transplant", "Research", "Stem Cell/Cloning", "Education"], key="c_op")
-    h8.radio("Spouse for what purpose", ["Transplant", "Research", "Stem Cell/Cloning", "Education"], key="s_op")
+    h7.radio("Client for what purpose(s) (Select All That Apply)", ["Transplant", "Research", "Stem Cell/Cloning", "Education"], key="c_op")
+    h8.radio("Spouse for what purpose(s) (Select All That Apply)", ["Transplant", "Research", "Stem Cell/Cloning", "Education"], key="s_op")
 
     st.text_input(
         "If you have any restrictions on organ donation (including full body donation), please provide details here:",
@@ -474,12 +474,12 @@ with t_fiduciaries:
     goe_1.selectbox("GOE Act", ["Separate", "Jointly"], key="goe_act")
     goe_2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="goejt")
 
-    st.subheader("Trustees")
+    st.subheader("Trustee(s) (Who is in charge when you become incapacitated or die)")
     edited_tables["trustees_data"] = render_dynamic_table("trustees_data", "tst_editor")
     tst_1, tst_2 = st.columns(2)
     tst_1.selectbox("How should the above trustees act?", ["Separate", "Jointly"], key="tst_act")
     tst_2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="tstjt")
-    st.text_input("Do you want the trustee to be compensated; and if so, how?", key="tst_comp")
+    st.text_input("Do you want the trustee to be compensated; and if so, how? ($ Amount, Percentage, Reasonably, Hourly)", key="tst_comp")
 
 with t_distrib:
     st.subheader("Beneficiaries")
