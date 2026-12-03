@@ -53,19 +53,19 @@ DEFAULT_KEYS = {
     "doc_tax": False, "doc_biz": False, "doc_ap": False, "doc_oth": False, "other_notes": "",
 
     # Dynamic Tables Base Data (kept immutable during normal editing so st.data_editor never resets)
-    "accounts_data": [{"Type": "", "Value": "", "Institution": "", "Owner": ""}],
+    "accounts_data": [{"What Type of Account": "", "Approximate Value": "", "Institution": "", "Owner (Husband/Wife/Both)": ""}],
     "businesses_data": [{
-        "Name": "", "Type": "", "Date Started": "", "Entity #": "", "State": "",
-        "Tax Election": "", "% Owned": "", "Activity": "", "Value": "",
-        "Succession Plan?": "", "Disaster Plan?": ""
+        "Entity Name": "", "Entity Type": "", "Date Started": "", "Entity #": "", "Filing State(s)": "",
+        "Tax Election": "", "% Owned": "", "Principal Activity of the Business": "", "Approximate Value": "",
+        "Do You Have a Succession Plan?": "", "Do You Have a Disaster Plan?": ""
     }],
     "owed_data": [{
-        "Who Owes": "", "Amount": "", "Date": "", "Secured": "",
-        "Purpose": "", "Payback at death?": ""
+        "Who Owes You": "", "Amount": "", "Date": "", "Is it a Secured Debt": "",
+        "Purpose of the Loan": "", "Do You Want Your Trustee to Make Sure it is Paid Back After Your Death?": ""
     }],
     "rentals_data": [{
         "Address": "", "Value": "", "County": "", "Move Date": "",
-        "Equity %": "", "Basis": "", "Gain": ""
+        "Equity %": "", "Basis (Purchase Price + Cost of Improvements - Depreciation)": "", "Capital Gain (Current Value - Basis)": ""
     }],
     "c_hc_agents_data": [{"Name": ""}],
     "s_hc_agents_data": [{"Name": ""}],
@@ -75,17 +75,17 @@ DEFAULT_KEYS = {
     "goe_data": [{"Name": ""}],
     "trustees_data": [{"Name": ""}],
     "beneficiaries_data": [{
-        "Name": "", "US Citizen?": "", "% or $ Amount": "", "If Dies, to": "",
-        "If Other, name": "", "What if they die?": "", "Gov Benefits?": "", "Inherit": ""
+        "Bene Name": "", "Are They a US Citizen?": "", "% or $ Amount": "", "If he/she Dies, then to": "",
+        "If Other, name": "", "If they die, then to whom?": "", "Are they receiving any gov benefits?": "", "Should they inherit in trust (protects inheritance) or outright (no protection)": ""
     }],
     "gifts_data": [{
-        "Gift": "", "Beneficiary Name": "", "Death of (H/W/Both)": "",
-        "Distribute": "", "If unable": "", "Else Name": ""
+        "Description of Gift": "", "To Whom": "", "At the Death of (H/W/Both)": "",
+        "Should they inherit in trust or outright": "", "If they die, then lapse or to someone else": "", "Someone Else's Name": ""
     }],
     "disinherited_data": [{"Name": "", "Relation": "", "Reason": ""}],
     "contacts_data": [{
-        "Name": "", "DOB": "", "Relation": "",
-        "Related to (Client/Spouse/Both)": "", "Address": "", "Phone": "", "Email": ""
+        "Full Legal Name": "", "DOB": "", "Relation to You": "",
+        "Related to (Client/Spouse/Both)": "", "Mailing Address": "", "Phone #": "", "Email": ""
     }],
 }
 
@@ -257,31 +257,31 @@ with t_client:
     c1, c2, c3 = st.columns(3)
     c1.text_input("Client name as it appears on your ID", key="c_id")
     c2.text_input("Client DOB", key="c_dob")
-    c3.text_input("Birth State/Country", key="c_pob")
+    c3.text_input("Client Birth State/Country", key="c_pob")
 
     c4, c5 = st.columns(2)
-    c4.text_input("Residence Address", key="c_address")
-    c5.text_input("Residence County", key="c_county")
-    st.text_input("Mailing Address (if different)", key="c_mailing")
+    c4.text_input("Client Residence Address", key="c_address")
+    c5.text_input("Client Residence County", key="c_county")
+    st.text_input("Client Mailing Address (if different)", key="c_mailing")
 
     c6, c7 = st.columns(2)
-    c6.text_input("Primary Phone", key="c_phone")
-    c7.text_input("Email Address", key="c_email")
+    c6.text_input("Client Primary Phone", key="c_phone")
+    c7.text_input("Client Email Address", key="c_email")
 
     c8, c9, c10, c11 = st.columns(4)
-    c8.radio("Gender", ["Male", "Female"], key="c_gen")
-    c9.radio("US Citizen?", ["Yes", "No"], key="c_cit")
-    c10.radio("Widowed/Divorced?", ["No", "Yes"], key="c_wid")
-    c11.radio("Over 63?", ["No", "Yes"], key="c_63")
+    c8.radio("Client Gender", ["Male", "Female"], key="c_gen")
+    c9.radio("Client US Citizen?", ["Yes", "No"], key="c_cit")
+    c10.radio("Client Widowed/Divorced?", ["No", "Yes"], key="c_wid")
+    c11.radio("Client Over 63?", ["No", "Yes"], key="c_63")
 
     st.text_input(
-        "Name of former spouses & date of divorce or death (if applicable)",
+        "Name of most recent former spouses & date of divorce or death",
         key="c_former_spouses",
     )
 
     c12, c13 = st.columns(2)
-    c12.text_input("Approx. Income", key="c_income")
-    c13.text_input("Court Ordered Obligations", key="c_obligations")
+    c12.text_input("Client Approx. Income", key="c_income")
+    c13.text_input("Client Court Ordered Obligations", key="c_obligations")
 
     st.markdown("---")
     st.subheader("Spouse Information")
@@ -305,7 +305,7 @@ with t_client:
     s10.radio("Spouse Widowed/Divorced?", ["No", "Yes"], key="s_wid")
     s11.radio("Spouse Over 63?", ["No", "Yes"], key="s_63")
 
-    st.text_input("Spouse Former Spouses & Dates", key="s_former_spouses")
+    st.text_input("Spouse Name of most recent former spouses & date of divorce or death", key="s_former_spouses")
 
     s12, s13 = st.columns(2)
     s12.text_input("Spouse Approx. Income", key="s_income")
@@ -315,12 +315,12 @@ with t_assets:
     st.subheader("Trust History")
     ta1, ta2 = st.columns(2)
     ta1.radio("Do you already have a trust?", ["No", "Yes"], key="prior_trust")
-    ta2.text_input("Amendment/Restatement #", key="t_amend_num")
-    st.text_input("Desired Name of Trust", key="t_desired_name")
+    ta2.text_input("If yes, what Amendment/Restatement # is this", key="t_amend_num")
+    st.text_input("If no, what is your desired name of the trust. The ___________ Trust", key="t_desired_name")
     st.text_area("Why do you want a trust?", key="t_reason")
 
     st.markdown("---")
-    st.subheader("Financial Accounts")
+    st.subheader("List All Financial Accounts You Own")
     ta3, ta4 = st.columns(2)
     ta3.radio("Have you had your life insurance reviewed recently?", ["Yes", "No", "Not Applicable"], key="li_rev")
     ta4.radio("Do you want a recommendation for a financial advisor?", ["Yes", "No", "Not Applicable"], key="inv_rev")
@@ -328,36 +328,36 @@ with t_assets:
     edited_tables["accounts_data"] = render_dynamic_table("accounts_data", "accounts_editor")
 
     st.markdown("---")
-    st.subheader("Businesses")
+    st.subheader("List All Business Interests You Have Any Ownership In")
     edited_tables["businesses_data"] = render_dynamic_table("businesses_data", "biz_editor")
 
     st.markdown("---")
-    st.subheader("Money Owed to You")
+    st.subheader("List Any Significant Amounts of Money Owed to You")
     edited_tables["owed_data"] = render_dynamic_table("owed_data", "owed_editor")
 
     st.markdown("---")
-    st.subheader("Real Estate")
-    st.radio("Do you have a homestead declaration filed for your primary home?", ["Yes", "No"], key="hs_decl")
+    st.subheader("List All Real Estate You Have Any Ownership In")
+    st.radio("Do you have a homestead declaration filed with the county for your primary home to protect the equity from lawsuits?", ["Yes", "No"], key="hs_decl")
 
     st.write("**Primary Residence**")
     st.text_input("Primary Residence Address", key="re_pri_addr")
     re1, re2, re3, re4, re5 = st.columns(5)
-    re1.text_input("Value", key="re_pri_val")
+    re1.text_input("Approximate Value", key="re_pri_val")
     re2.text_input("County", key="re_pri_cnty")
     re3.text_input("Move In Date", key="re_pri_move")
     re4.text_input("Equity %", key="re_pri_eq")
-    re5.text_input("Basis", key="re_pri_basis")
-    st.text_input("Gain", key="re_pri_gain")
+    re5.text_input("Basis (Purchase Price + Cost of Improvements)", key="re_pri_basis")
+    st.text_input("Capital Gain (Current Value - Basis)", key="re_pri_gain")
 
     st.write("**Secondary Residence**")
     st.text_input("Secondary Residence Address", key="re_sec_addr")
     re6, re7, re8, re9, re10 = st.columns(5)
-    re6.text_input("Sec Value", key="re_sec_val")
+    re6.text_input("Sec Approximate Value", key="re_sec_val")
     re7.text_input("Sec County", key="re_sec_cnty")
     re8.text_input("Sec Move Date", key="re_sec_move")
     re9.text_input("Sec Equity %", key="re_sec_eq")
-    re10.text_input("Sec Basis", key="re_sec_basis")
-    st.text_input("Sec Gain", key="re_sec_gain")
+    re10.text_input("Sec Basis (Purchase Price + Cost of Improvements)", key="re_sec_basis")
+    st.text_input("Capital Gain (Current Value - Basis)", key="re_sec_gain")
 
     st.write("**Rental Properties**")
     edited_tables["rentals_data"] = render_dynamic_table("rentals_data", "rentals_editor")
@@ -365,14 +365,14 @@ with t_assets:
     st.markdown("---")
     st.subheader("Other Assets")
     st.radio("Will you inherit any assets from anyone else in a trust?", ["Yes", "No"], key="inh")
-    st.radio("Do you own any intellectual property?", ["Yes", "No"], key="ip")
-    st.text_area("Other assets", key="oth_assets")
+    st.radio("Do you own any intellectual property (Patents, Trademarks, Etc.)?", ["Yes", "No"], key="ip")
+    st.text_area("Any Other Assets Worth More Than $30,000", key="oth_assets")
 
 with t_health:
     st.subheader("Health Directives")
     h1, h2 = st.columns(2)
-    h1.radio("Client do you have any objection to pain meds?", ["No", "Yes"], key="c_pn")
-    h2.radio("Spouse do you have any objection to pain meds?", ["No", "Yes"], key="s_pn")
+    h1.radio("Client do you have any objection to pain meds if you are in pain?", ["No", "Yes"], key="c_pn")
+    h2.radio("Spouse do you have any objection to pain meds if you are in pain?", ["No", "Yes"], key="s_pn")
     h1.radio("Client if you are found unresponsive, do you want EMT's to try to resuscitate you?", ["Yes", "No"], key="c_res")
     h2.radio("Spouse if you are found unresponsive, do you want EMT's to try to resuscitate you?", ["Yes", "No"], key="s_res")
     h1.radio("Client where do you prefer to die?", ["Home", "Facility"], key="c_d")
@@ -381,7 +381,7 @@ with t_health:
     h2.radio("Spouse can any Dr. treat you in an emergency, or do they need to consult a specialist first?", ["Yes", "No"], key="s_sp")
 
     st.text_input(
-        "If you marked that a specialist needs to be consulted, please provide his/her name, phone, email, address:",
+        "If you marked that a specialist needs to be consulted, please provide his/her name, phone, email, & address:",
         key="hc_spec_info",
     )
 
@@ -390,7 +390,7 @@ with t_health:
     h4.radio("Spouse do you want to be:", ["Buried", "Cremated"], key="s_bur")
 
     st.text_input(
-        "If you have a prepaid funeral or dispostion, please provide the contract number, organization, and contact info:",
+        "If you have a prepaid funeral or disposition, please provide the contract number, organization, and contact info:",
         key="hc_prepaid",
     )
     st.text_input(
@@ -407,17 +407,17 @@ with t_health:
     h8.radio("Spouse for what purpose", ["Transplant", "Research", "Stem Cell/Cloning", "Education"], key="s_op")
 
     st.text_input(
-        "If you have any restrictions on organ donation, please provide details here:",
+        "If you have any restrictions on organ donation (including full body donation), please provide details here:",
         key="hc_organs_list",
     )
 
     h7a, h8a = st.columns(2)
-    h7a.radio("Client if legal, are you open to assisted suicide?", ["Yes", "No"], key="c_sui")
-    h8a.radio("Spouse if legal, are you open to assisted suicide?", ["Yes", "No"], key="s_sui")
-    h7a.radio("Client do you want to make sure you spend time outdoors?", ["Yes", "No"], key="c_out")
-    h8a.radio("Spouse do you want to make sure you spend time outdoors?", ["Yes", "No"], key="s_out")
-    h7a.radio("Client do you want to make sure you have social interaction?", ["Yes", "No"], key="c_oth")
-    h8a.radio("Spouse do you want to make sure you have social interaction?", ["Yes", "No"], key="s_oth")
+    h7a.radio("Client if the law allows it, are you open to assisted suicide if you are dying and in extreme pain?", ["Yes", "No"], key="c_sui")
+    h8a.radio("Spouse if the law allows it, are you open to assisted suicide if you are dying and in extreme pain?", ["Yes", "No"], key="s_sui")
+    h7a.radio("Client do you want to make sure you spend time outdoors if you are incapacitated?", ["Yes", "No"], key="c_out")
+    h8a.radio("Spouse do you want to make sure you spend time outdoors if you are incapacitated?", ["Yes", "No"], key="s_out")
+    h7a.radio("Client do you want to make sure you have social interaction if you are incapacitated?", ["Yes", "No"], key="c_oth")
+    h8a.radio("Spouse do you want to make sure you have social interaction if you are incapacitated?", ["Yes", "No"], key="s_oth")
 
     st.text_input(
         "Are you allergic to medications or anything found in a Dr.'s office or hospital:",
@@ -431,44 +431,44 @@ with t_health:
 
     st.markdown("---")
     st.subheader("Healthcare Agents")
-    st.write("Client HC Agents")
+    st.write("Client Healthcare Agents")
     edited_tables["c_hc_agents_data"] = render_dynamic_table("c_hc_agents_data", "chc_editor")
     c_h1, c_h2 = st.columns(2)
-    c_h1.selectbox("Client how do you want the above HC agents to act", ["Separate", "Jointly"], key="c_hca_act")
+    c_h1.selectbox("Client how do you want the above healthcare agents to act", ["Separate", "Jointly"], key="c_hca_act")
     c_h2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="chca_jt")
 
-    st.write("Spouse HC Agents")
+    st.write("Spouse Healthcare Agents")
     edited_tables["s_hc_agents_data"] = render_dynamic_table("s_hc_agents_data", "shc_editor")
     s_h1, s_h2 = st.columns(2)
-    s_h1.selectbox("Spouse how do you want the above HC agents to act", ["Separate", "Jointly"], key="s_hca_act")
+    s_h1.selectbox("Spouse how do you want the above healthcare agents to act", ["Separate", "Jointly"], key="s_hca_act")
     s_h2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="shca_jt")
 
     st.markdown("---")
-    st.subheader("Financial POA Agents")
+    st.subheader("Financial Power of Attorney Agents")
     st.write("Client POA Agents")
     edited_tables["c_poa_agents_data"] = render_dynamic_table("c_poa_agents_data", "cpoa_editor")
     c_p1, c_p2, c_p3 = st.columns(3)
     c_p1.selectbox("Client how do you want the above POA agents to act", ["Separate", "Jointly"], key="c_poa_act")
     c_p2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="cpoa_jt")
-    c_p3.radio("Client when do you want the power to take effect", ["Now", "Upon Incapacity"], key="c_poaw")
-    st.radio("Client Gifts", ["Yes", "No"], key="c_poag")
+    c_p3.radio("Client when do you want the power to take effect", ["Now", "Upon Your Incapacity"], key="c_poaw")
+    st.radio("Client do you want your POA Agent to be able to make gifts on your behalf?", ["Yes", "No"], key="c_poag")
 
     st.write("Spouse POA Agents")
     edited_tables["s_poa_agents_data"] = render_dynamic_table("s_poa_agents_data", "spoa_editor")
     s_p1, s_p2, s_p3 = st.columns(3)
     s_p1.selectbox("Spouse how do you want the above POA agents to act", ["Separate", "Jointly"], key="s_poa_act")
     s_p2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="spoa_jt")
-    s_p3.radio("Spouse when do you want the power to take effect", ["Now", "Upon Incapacity"], key="s_poaw")
-    st.radio("Spouse Gifts", ["Yes", "No"], key="s_poag")
+    s_p3.radio("Spouse when do you want the power to take effect", ["Now", "Upon Your Incapacity"], key="s_poaw")
+    st.radio("Spouse do you want your POA Agent to be able to make gifts on your behalf?", ["Yes", "No"], key="s_poag")
 
 with t_fiduciaries:
-    st.subheader("Guardians of the Person")
+    st.subheader("Guardians of the Person (Who will have physical custody)")
     edited_tables["gop_data"] = render_dynamic_table("gop_data", "gop_editor")
     gop_1, gop_2 = st.columns(2)
     gop_1.selectbox("GOP Act", ["Separate", "Jointly"], key="gop_act")
     gop_2.selectbox("If Jointly", ["Majority", "Individual", "Unanimous"], key="gopjt")
 
-    st.subheader("Guardians of the Estate")
+    st.subheader("Guardians of the Estate (Who will control the money)")
     edited_tables["goe_data"] = render_dynamic_table("goe_data", "goe_editor")
     goe_1, goe_2 = st.columns(2)
     goe_1.selectbox("GOE Act", ["Separate", "Jointly"], key="goe_act")
@@ -502,14 +502,14 @@ with t_distrib:
     )
 
     edited_tables["disinherited_data"] = render_dynamic_table("disinherited_data", "dis_editor")
-    st.text_input("Charity Cause", key="char_cause")
+    st.text_input("What Charity or Charitable Purposes?", key="char_cause")
 
 with t_admin:
     st.subheader("Contacts (Please list all of the following information for everyone you have named in this form (other than yourselves)):")
     edited_tables["contacts_data"] = render_dynamic_table("contacts_data", "contacts_editor")
 
     st.subheader("General Information")
-    st.text_input("Referral Source", key="ref_src")
+    st.text_input("Who Should we Thank for Referring You to Us?", key="ref_src")
 
     # --- Build Latest Full Snapshot (for both Draft Saving and Final Email Backup) ---
     def build_current_snapshot():
